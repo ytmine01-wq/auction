@@ -10,8 +10,12 @@ public final class PlayerDeliveryListener implements Listener {
     public PlayerDeliveryListener(AuctionPlugin plugin){this.plugin=plugin;}
     @EventHandler public void onJoin(PlayerJoinEvent event){
         plugin.getServer().getScheduler().runTask(plugin,()->{
-            try{plugin.auctionService().claimItems(event.getPlayer());}
-            catch(Exception e){plugin.getLogger().severe("Mailbox delivery failed for "+event.getPlayer().getUniqueId()+": "+e.getMessage());}
+            try{
+                if(plugin.auctionService().pendingItemCount(event.getPlayer().getUniqueId())>0)
+                    event.getPlayer().sendMessage(plugin.message("expired-items-notice"));
+            }catch(Exception e){
+                plugin.getLogger().severe("Mailbox check failed for "+event.getPlayer().getUniqueId()+": "+e.getMessage());
+            }
         });
     }
 }
