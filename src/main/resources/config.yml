@@ -14,6 +14,8 @@ auction:
   allow-self-purchase: false
 
 currency:
+  # Unit displayed after auction prices, e.g. "금화" -> "1,000 금화".
+  display-unit: "금화"
   # Base item used as the input when creating the canonical currency item.
   base-material: DIAMOND
   # Optional datapack item modifier resource location, e.g. example:currency/coin.
