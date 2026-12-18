@@ -10,6 +10,7 @@ import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
 import java.io.File;
 import java.sql.SQLException;
+import java.text.NumberFormat;
 import java.util.*;
 public final class AuctionPlugin extends JavaPlugin {
  private CurrencyService currencyService; private AuctionRepository repository; private AuctionService auctionService; private AuctionMenu auctionMenu;
@@ -22,6 +23,7 @@ public final class AuctionPlugin extends JavaPlugin {
  }
  @Override public void onDisable(){if(repository!=null)try{repository.close();}catch(SQLException e){getLogger().severe("Database close failed: "+e.getMessage());}}
  public CurrencyService currencyService(){return currencyService;}public AuctionService auctionService(){return auctionService;}public AuctionMenu auctionMenu(){return auctionMenu;}
+ public String formatPrice(long amount){String unit=getConfig().getString("currency.display-unit","화폐");if(unit==null)unit="화폐";return NumberFormat.getIntegerInstance(Locale.KOREA).format(amount)+" "+unit;}
  public String message(String key){return message(key,Map.of());}
  public String message(String key,Map<String,String> values){String value=messages.getString(key,"메시지가 설정되지 않았습니다: "+key);for(var e:values.entrySet())value=value.replace("{"+e.getKey()+"}",e.getValue());return ChatColor.translateAlternateColorCodes('&',value);}
  public void reloadMessages(){File f=new File(getDataFolder(),"message.yml");if(!f.exists())saveResource("message.yml",false);messages=org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(f);}
