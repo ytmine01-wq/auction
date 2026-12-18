@@ -76,6 +76,52 @@ public final class CurrencyService {
 
     public void givePreview(Player player) { template(player); }
 
+    /** Maximum amount that can be received now, using an internal stack limit of 64. */
+    public long receivableCapacity(Player player) {
+        ItemStack template=template(player);
+        int stackLimit=Math.min(64,template.getMaxStackSize());
+        if(stackLimit<=0) return 0L;
+        long capacity=0L;
+        for(ItemStack item:player.getInventory().getStorageContents()) {
+            if(item==null||item.getType().isAir()) capacity+=stackLimit;
+            else if(item.isSimilar(template)&&item.getAmount()<stackLimit)
+                capacity+=stackLimit-item.getAmount();
+        }
+        return capacity;
+    }
+
+    /**
+     * Gives up to the requested amount without dropping items.
+     * Every stack created/filled by the auction is capped at 64, even if the
+     * actual item component permits a larger stack.
+     */
+    public void giveToInventory(Player player,long amount) {
+        if(amount<=0) return;
+        ItemStack template=template(player);
+        int stackLimit=Math.min(64,template.getMaxStackSize());
+        ItemStack[] contents=player.getInventory().getStorageContents();
+        long remaining=amount;
+
+        for(int i=0;i<contents.length&&remaining>0;i++) {
+            ItemStack item=contents[i];
+            if(item==null||item.getType().isAir()||!item.isSimilar(template)) continue;
+            int room=Math.max(0,stackLimit-item.getAmount());
+            int add=(int)Math.min(remaining,room);
+            if(add>0) { item.setAmount(item.getAmount()+add); remaining-=add; }
+        }
+        for(int i=0;i<contents.length&&remaining>0;i++) {
+            ItemStack item=contents[i];
+            if(item!=null&&!item.getType().isAir()) continue;
+            int stack=(int)Math.min(remaining,stackLimit);
+            ItemStack currency=template.clone();
+            currency.setAmount(stack);
+            contents[i]=currency;
+            remaining-=stack;
+        }
+        if(remaining>0) throw new IllegalStateException("Inventory capacity changed during currency claim.");
+        player.getInventory().setStorageContents(contents);
+    }
+
     public void give(Player player,long amount) {
         if(amount<=0) return;
         ItemStack template=template(player);
