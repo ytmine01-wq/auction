@@ -75,13 +75,23 @@ public final class AuctionService {
     }
     public List<AuctionListing> own(UUID player)throws SQLException{return repository.listBySeller(player);}
     public long balance(UUID player)throws SQLException{return repository.balance(player);}
-    public boolean claim(Player player)throws SQLException{
-        long amount=repository.balance(player.getUniqueId());
-        if(amount<=0)return false;
-        // Validate modifier execution before debiting the persistent balance.
+    /** Claims as much of the pending balance as fits, retaining the remainder. */
+    public long claim(Player player)throws SQLException{
+        long balance=repository.balance(player.getUniqueId());
+        if(balance<=0)return 0L;
+
+        // Build/validate the currency template before changing the persistent balance.
         plugin.currencyService().givePreview(player);
-        if(!repository.debit(player.getUniqueId(),amount))return false;
-        plugin.currencyService().give(player,amount);return true;
+        long amount=Math.min(balance,plugin.currencyService().receivableCapacity(player));
+        if(amount<=0)return 0L;
+        if(!repository.debit(player.getUniqueId(),amount))return 0L;
+        try {
+            plugin.currencyService().giveToInventory(player,amount);
+        } catch(RuntimeException e) {
+            repository.credit(player.getUniqueId(),amount);
+            throw e;
+        }
+        return amount;
     }
     public synchronized void expire()throws SQLException{
         for(AuctionListing listing:repository.expired()){
