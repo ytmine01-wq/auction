@@ -7,8 +7,8 @@ description: SQLite-backed GUI auction house.
 commands:
   auction:
     description: Open and manage the auction house.
-    usage: /auction [sell <price>|own|claim|search <keyword> [sort]|reload]
-    aliases: [ah, 경매장]
+    usage: /auction [판매|내경매|수령|검색|화폐 검증|리로드]
+    aliases: [ah, 경매장, 경매]
 permissions:
   auction.use:
     default: true
