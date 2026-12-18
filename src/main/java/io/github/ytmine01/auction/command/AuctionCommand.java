@@ -36,9 +36,9 @@ public final class AuctionCommand implements CommandExecutor,TabCompleter {
             }
             if(args.length>0&&args[0].equalsIgnoreCase("search")) {
                 if(args.length<2){player.sendMessage("§e사용법: /auction search <검색어> [newest|oldest|price_asc|price_desc]");return true;}
-                String sort=args.length>=3?args[2].toLowerCase(Locale.ROOT):"newest";
-                if(!SORTS.contains(sort)){player.sendMessage("§c정렬 방식이 올바르지 않습니다.");return true;}
-                String query=String.join(" ",Arrays.copyOfRange(args,1,args.length>=3?args.length-1:args.length));
+                boolean hasSort=args.length>=3&&SORTS.contains(args[args.length-1].toLowerCase(Locale.ROOT));
+                String sort=hasSort?args[args.length-1].toLowerCase(Locale.ROOT):"newest";
+                String query=String.join(" ",Arrays.copyOfRange(args,1,hasSort?args.length-1:args.length));
                 plugin.auctionMenu().open(player,0,false,query,sort);return true;
             }
             plugin.auctionMenu().open(player,0,false);
