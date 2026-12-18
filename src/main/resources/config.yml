@@ -9,6 +9,9 @@ auction:
   max-price: 1000000000
   # Number of listings displayed per page (GUI has 45 item slots).
   page-size: 45
+  # Allow players to purchase their own listings (useful for solo testing).
+  # Keep false on production servers.
+  allow-self-purchase: false
 
 currency:
   # Base item used as the input when creating the canonical currency item.
