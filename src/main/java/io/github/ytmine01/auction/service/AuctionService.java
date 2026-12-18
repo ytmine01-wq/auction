@@ -42,9 +42,31 @@ public final class AuctionService {
         return deliver(seller,listing.item());
     }
 
-    public List<AuctionListing> listings(int page)throws SQLException{
-        int size=Math.max(9,Math.min(54,plugin.getConfig().getInt("auction.page-size",45)));
-        return repository.list(size,Math.max(0,page)*size);
+    public List<AuctionListing> listings(int page)throws SQLException { return listings(page, "", "newest"); }
+
+    public List<AuctionListing> listings(int page, String query, String sort)throws SQLException {
+        int size=Math.max(9,Math.min(45,plugin.getConfig().getInt("auction.page-size",45)));
+        String needle=query==null?"":query.trim().toLowerCase(Locale.ROOT);
+        List<AuctionListing> all=repository.list(100000,0);
+        if(!needle.isEmpty()) all.removeIf(listing -> !matches(listing,needle));
+        Comparator<AuctionListing> comparator=switch(sort==null?"newest":sort) {
+            case "oldest" -> Comparator.comparingLong(AuctionListing::createdAt);
+            case "price_asc" -> Comparator.comparingLong(AuctionListing::price);
+            case "price_desc" -> Comparator.comparingLong(AuctionListing::price).reversed();
+            default -> Comparator.comparingLong(AuctionListing::createdAt).reversed();
+        };
+        all.sort(comparator);
+        int from=Math.min(all.size(),Math.max(0,page)*size),to=Math.min(all.size(),from+size);
+        return new ArrayList<>(all.subList(from,to));
+    }
+
+    private boolean matches(AuctionListing listing,String needle) {
+        ItemStack item=listing.item();
+        String material=item.getType().getKey().asString().toLowerCase(Locale.ROOT);
+        String display=item.hasItemMeta()&&item.getItemMeta().hasDisplayName()
+                ? org.bukkit.ChatColor.stripColor(item.getItemMeta().getDisplayName()).toLowerCase(Locale.ROOT) : "";
+        String seller=listing.sellerName().toLowerCase(Locale.ROOT);
+        return material.contains(needle)||display.contains(needle)||seller.contains(needle)||Long.toString(listing.id()).equals(needle);
     }
     public List<AuctionListing> own(UUID player)throws SQLException{return repository.listBySeller(player);}
     public long balance(UUID player)throws SQLException{return repository.balance(player);}
