@@ -7,14 +7,15 @@ auction:
   default-duration-hours: 48
   max-listings-per-player: 10
   max-price: 1000000000
+  # Number of listings displayed per page (GUI has 45 item slots).
   page-size: 45
 
 currency:
-  # Bukkit Material enum name, for example DIAMOND.
+  # Base item used as the input when creating the canonical currency item.
   base-material: DIAMOND
-  # Datapack item modifier resource location, e.g. example:currency/coin.
-  # Leave empty to use plain base-material matching.
+  # Optional datapack item modifier resource location, e.g. example:currency/coin.
+  # The plugin applies it to one base item and compares full item components.
+  # Leave empty to use ordinary base-material matching.
   item-modifier: ""
-  # Modifier matching is intentionally fail-closed until the server adapter
-  # confirms that it can execute and compare this modifier safely.
+  # true: require the modifier-produced item; false: use plain base-material matching.
   require-modifier-match: true
