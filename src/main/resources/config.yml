@@ -1,0 +1,20 @@
+# Auction configuration
+storage:
+  type: sqlite
+  file: auction.db
+
+auction:
+  default-duration-hours: 48
+  max-listings-per-player: 10
+  max-price: 1000000000
+  page-size: 45
+
+currency:
+  # Bukkit Material enum name, for example DIAMOND.
+  base-material: DIAMOND
+  # Datapack item modifier resource location, e.g. example:currency/coin.
+  # Leave empty to use plain base-material matching.
+  item-modifier: ""
+  # Modifier matching is intentionally fail-closed until the server adapter
+  # confirms that it can execute and compare this modifier safely.
+  require-modifier-match: true
