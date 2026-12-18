@@ -19,7 +19,7 @@ public final class AuctionMenu {
             List<AuctionListing> listings = own
                     ? plugin.auctionService().own(player.getUniqueId())
                     : plugin.auctionService().listings(page);
-            int size = own ? 54 : Math.max(9, Math.min(54, plugin.getConfig().getInt("auction.page-size",45)));
+            int size = 54;
             Inventory inv = Bukkit.createInventory(new MenuHolder(own, page), size,
                     own ? "내 경매 목록" : "경매장 - " + (page + 1) + "페이지");
             int slot = 0;
