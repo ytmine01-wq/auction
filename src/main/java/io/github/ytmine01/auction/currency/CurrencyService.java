@@ -41,8 +41,8 @@ public final class CurrencyService {
     }
 
     public boolean isCurrency(Player player,ItemStack stack) {
-        if(stack==null||stack.getType()!=baseMaterial) return false;
-        if(modifierKey.isEmpty()||!modifierRequired) return true;
+        if(stack==null) return false;
+        if(modifierKey.isEmpty()||!modifierRequired) return stack.getType()==baseMaterial;
         try { return stack.isSimilar(template(player)); }
         catch(RuntimeException e) {
             plugin.getLogger().severe("Could not evaluate currency modifier '"+modifierKey+"': "+e.getMessage());
