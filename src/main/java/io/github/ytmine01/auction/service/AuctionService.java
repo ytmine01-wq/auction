@@ -50,7 +50,10 @@ public final class AuctionService {
     public long balance(UUID player)throws SQLException{return repository.balance(player);}
     public boolean claim(Player player)throws SQLException{
         long amount=repository.balance(player.getUniqueId());
-        if(amount<=0||!repository.debit(player.getUniqueId(),amount))return false;
+        if(amount<=0)return false;
+        // Validate modifier execution before debiting the persistent balance.
+        plugin.currencyService().givePreview(player);
+        if(!repository.debit(player.getUniqueId(),amount))return false;
         plugin.currencyService().give(player,amount);return true;
     }
     public synchronized void expire()throws SQLException{
