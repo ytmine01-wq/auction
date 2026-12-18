@@ -106,6 +106,13 @@ public final class AuctionRepository implements AutoCloseable {
         }
     }
 
+    public synchronized int deliveryCount(UUID player) throws SQLException {
+        try (PreparedStatement p = connection.prepareStatement("SELECT COUNT(*) FROM deliveries WHERE player_uuid=?")) {
+            p.setString(1, player.toString());
+            try (ResultSet r = p.executeQuery()) { return r.next() ? r.getInt(1) : 0; }
+        }
+    }
+
     public synchronized List<ItemStack> takeDeliveries(UUID player) throws SQLException {
         List<ItemStack> items = new ArrayList<>(); connection.setAutoCommit(false);
         try {
