@@ -40,7 +40,12 @@ public final class AuctionCommand implements CommandExecutor,TabCompleter {
    }
    if(args.length>0&&is(args[0],"own","내경매","내경매목록")){plugin.auctionMenu().open(player,0,true);return true;}
    if(args.length>0&&is(args[0],"claim","수령","정산")){
-    boolean claimed=plugin.auctionService().claim(player);player.sendMessage(plugin.message(claimed?"claim-success":"claim-empty"));return true;
+    long claimed=plugin.auctionService().claim(player);
+    long remaining=plugin.auctionService().balance(player.getUniqueId());
+    if(claimed>0)player.sendMessage(plugin.message("claim-success",Map.of("amount",plugin.formatPrice(claimed),"remaining",plugin.formatPrice(remaining))));
+    else if(remaining>0)player.sendMessage(plugin.message("claim-no-space"));
+    else player.sendMessage(plugin.message("claim-empty"));
+    return true;
    }
    if(args.length>0&&is(args[0],"search","검색")){
     if(args.length<2){player.sendMessage(plugin.message("search-usage"));return true;}
