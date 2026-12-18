@@ -35,3 +35,8 @@ cancel-success: "&a경매 등록을 취소했습니다."
 purchase-success: "&a아이템 구매가 완료되었습니다."
 transaction-failed: "&c거래할 수 없습니다. 목록을 새로고침합니다."
 transaction-error: "&c거래에 실패했습니다: {error}"
+
+expired-items-notice: "&e만료된 경매 아이템이 있습니다. &f/경매장 내경매 &e에서 직접 수령하세요."
+expired-items-claimed: "&a만료된 경매 아이템 {count}개를 수령했습니다."
+expired-items-empty: "&7수령할 만료 아이템이 없습니다."
+gui-claim-items: "&a만료 아이템 수령 ({count}개)"
