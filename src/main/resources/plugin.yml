@@ -6,8 +6,8 @@ authors: [ytmine01]
 description: SQLite-backed GUI auction house.
 commands:
   auction:
-    description: Open the auction house.
-    usage: /auction [sell <price>|own|claim|reload]
+    description: Open and manage the auction house.
+    usage: /auction [sell <price>|own|claim|search <keyword> [sort]|reload]
     aliases: [ah, 경매장]
 permissions:
   auction.use:
