@@ -85,16 +85,20 @@ public final class AuctionService {
     }
     public synchronized void expire()throws SQLException{
         for(AuctionListing listing:repository.expired()){
-            Player seller=Bukkit.getPlayer(listing.sellerId());
-            if(seller==null){repository.addDelivery(listing.sellerId(),listing.item());repository.delete(listing.id());}
-            else if(repository.delete(listing.id())){
-                deliver(seller,listing.item());
-                seller.sendMessage("§e경매 기간이 만료되어 물품을 반환했습니다.");
+            if(repository.delete(listing.id())){
+                repository.addDelivery(listing.sellerId(),listing.item());
+                Player seller=Bukkit.getPlayer(listing.sellerId());
+                if(seller!=null)seller.sendMessage(plugin.message("expired-items-notice"));
             }
         }
     }
-    public void claimItems(Player player)throws SQLException{
-        for(ItemStack item:repository.takeDeliveries(player.getUniqueId()))deliver(player,item);
+    public int pendingItemCount(UUID player)throws SQLException{
+        return repository.deliveryCount(player);
+    }
+    public int claimItems(Player player)throws SQLException{
+        List<ItemStack> items=repository.takeDeliveries(player.getUniqueId());
+        for(ItemStack item:items)deliver(player,item);
+        return items.size();
     }
     private boolean deliver(Player player,ItemStack item){
         Map<Integer,ItemStack> leftovers=player.getInventory().addItem(item.clone());
