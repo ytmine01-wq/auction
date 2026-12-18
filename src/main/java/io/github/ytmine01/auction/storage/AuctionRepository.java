@@ -25,6 +25,7 @@ public final class AuctionRepository implements AutoCloseable {
                   created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL
                 )""");
             s.executeUpdate("CREATE INDEX IF NOT EXISTS idx_listings_expiry ON listings(expires_at)");
+            s.executeUpdate("CREATE TABLE IF NOT EXISTS deliveries (id INTEGER PRIMARY KEY AUTOINCREMENT, player_uuid TEXT NOT NULL, item BLOB NOT NULL)");
             s.executeUpdate("""
                 CREATE TABLE IF NOT EXISTS balances (
                   player_uuid TEXT PRIMARY KEY, amount INTEGER NOT NULL DEFAULT 0
@@ -97,6 +98,33 @@ public final class AuctionRepository implements AutoCloseable {
             p.setLong(1, amount); p.setString(2, player.toString()); p.setLong(3, amount);
             return p.executeUpdate() == 1;
         }
+    }
+
+    public synchronized void addDelivery(UUID player, ItemStack item) throws SQLException {
+        try (PreparedStatement p = connection.prepareStatement("INSERT INTO deliveries(player_uuid,item) VALUES(?,?)")) {
+            p.setString(1, player.toString()); p.setBytes(2, serialize(item)); p.executeUpdate();
+        }
+    }
+
+    public synchronized List<ItemStack> takeDeliveries(UUID player) throws SQLException {
+        List<ItemStack> items = new ArrayList<>(); connection.setAutoCommit(false);
+        try {
+            try (PreparedStatement p = connection.prepareStatement("SELECT item FROM deliveries WHERE player_uuid=? ORDER BY id")) {
+                p.setString(1, player.toString()); try (ResultSet r = p.executeQuery()) { while (r.next()) items.add(deserialize(r.getBytes("item"))); }
+            }
+            try (PreparedStatement p = connection.prepareStatement("DELETE FROM deliveries WHERE player_uuid=?")) { p.setString(1, player.toString()); p.executeUpdate(); }
+            connection.commit(); return items;
+        } catch (Exception e) { connection.rollback(); if (e instanceof SQLException sql) throw sql; throw new SQLException("Could not read mailbox", e); }
+        finally { connection.setAutoCommit(true); }
+    }
+
+    public synchronized boolean completePurchase(long listingId, UUID seller, long price) throws SQLException {
+        connection.setAutoCommit(false);
+        try {
+            try (PreparedStatement p = connection.prepareStatement("INSERT INTO balances(player_uuid,amount) VALUES(?,?) ON CONFLICT(player_uuid) DO UPDATE SET amount=amount+excluded.amount")) { p.setString(1,seller.toString()); p.setLong(2,price); p.executeUpdate(); }
+            int changed; try (PreparedStatement p = connection.prepareStatement("DELETE FROM listings WHERE id=?")) { p.setLong(1,listingId); changed=p.executeUpdate(); }
+            if (changed != 1) { connection.rollback(); return false; } connection.commit(); return true;
+        } catch (SQLException e) { connection.rollback(); throw e; } finally { connection.setAutoCommit(true); }
     }
 
     public synchronized List<AuctionListing> expired() throws SQLException {
