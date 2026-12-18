@@ -32,12 +32,6 @@ public final class ItemModifierExecutor {
         try {
             player.getInventory().setItemInOffHand(input.clone());
             String target = player.getName();
-            boolean replaced = Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
-                    "minecraft:item replace entity " + target + " weapon.offhand with "
-                            + input.getType().getKey().asString() + " " + input.getAmount());
-            if (!replaced) {
-                throw new IllegalStateException("Vanilla item replace command is unavailable.");
-            }
             Bukkit.dispatchCommand(Bukkit.getConsoleSender(),
                     "minecraft:item modify entity " + target + " weapon.offhand " + key);
             ItemStack result = player.getInventory().getItemInOffHand();
