@@ -74,6 +74,8 @@ public final class CurrencyService {
         return left==0;
     }
 
+    public void givePreview(Player player) { template(player); }
+
     public void give(Player player,long amount) {
         if(amount<=0) return;
         ItemStack template=template(player);
