@@ -66,7 +66,10 @@ public final class AuctionService {
         String display=item.hasItemMeta()&&item.getItemMeta().hasDisplayName()
                 ? org.bukkit.ChatColor.stripColor(item.getItemMeta().getDisplayName()).toLowerCase(Locale.ROOT) : "";
         String seller=listing.sellerName().toLowerCase(Locale.ROOT);
-        return material.contains(needle)||display.contains(needle)||seller.contains(needle)||Long.toString(listing.id()).equals(needle);
+        String lore=item.hasItemMeta()&&item.getItemMeta().hasLore()
+                ? org.bukkit.ChatColor.stripColor(String.join(" ",item.getItemMeta().getLore())).toLowerCase(Locale.ROOT) : "";
+        return material.contains(needle)||display.contains(needle)||lore.contains(needle)
+                ||seller.contains(needle)||Long.toString(listing.id()).equals(needle);
     }
     public List<AuctionListing> own(UUID player)throws SQLException{return repository.listBySeller(player);}
     public long balance(UUID player)throws SQLException{return repository.balance(player);}
