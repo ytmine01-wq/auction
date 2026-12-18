@@ -23,7 +23,9 @@ public final class AuctionService {
 
     public synchronized boolean buy(Player buyer,long id)throws SQLException{
         AuctionListing listing=repository.find(id).orElse(null);
-        if(listing==null||listing.expiresAt()<=System.currentTimeMillis()||listing.sellerId().equals(buyer.getUniqueId()))return false;
+        boolean allowSelfPurchase=plugin.getConfig().getBoolean("auction.allow-self-purchase",false);
+        if(listing==null||listing.expiresAt()<=System.currentTimeMillis()
+                ||(!allowSelfPurchase&&listing.sellerId().equals(buyer.getUniqueId())))return false;
         if(!hasSpace(buyer,listing.item()))throw new IllegalStateException("인벤토리 공간이 부족합니다.");
         if(!plugin.currencyService().remove(buyer,listing.price()))throw new IllegalStateException("화폐가 부족합니다.");
         boolean settled;
