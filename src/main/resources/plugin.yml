@@ -1,0 +1,18 @@
+name: Auction
+version: '${version}'
+main: io.github.ytmine01.auction.AuctionPlugin
+api-version: '26.1'
+authors: [ytmine01]
+description: GUI auction house with configurable datapack item-modifier currency.
+commands:
+  auction:
+    description: Open the auction house.
+    usage: /auction [reload]
+    aliases: [ah, 경매장]
+permissions:
+  auction.use:
+    description: Use the auction house.
+    default: true
+  auction.admin:
+    description: Administer the auction house.
+    default: op
